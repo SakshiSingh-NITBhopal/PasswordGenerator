@@ -1,11 +1,36 @@
-import { useState } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import './App.css'
 
 function App() {
   const [length, setLength] = useState(8);
-  const [isNumberAllowed, setNumber] = useState(true);
+  const [isNumberAllowed, setNumber] = useState(false);
   const [isCharAllowed, setChar] = useState(false);
   const [password, setPassword] = useState(' ');
+
+  const generatePassword = useCallback(() => {
+    // we will generate the password in this "pass" and then store into password 
+    let pass = "";
+    let str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+    if(isNumberAllowed){
+      str += "0123456789"
+    }
+
+    if(isCharAllowed){
+      str += "~!@#$%^&*()_"
+    }
+
+    //we will have a loop which will run for the "length" times and we will generate random number for index and pick the charcater at that index
+    for(let i=0; i<length; i++){
+      //generate random index
+      const index = Math.floor(Math.random() * (str.length))
+      pass += str.charAt(index)
+    }
+    setPassword(pass);
+
+  }, [length, isNumberAllowed, isCharAllowed])
+
+  useEffect(generatePassword, [length, isNumberAllowed, isCharAllowed]);
 
   return (
     <>
@@ -13,35 +38,43 @@ function App() {
           
           <div className='bg-blue-400 w-max h-35 p-3 rounded-2xl flex flex-col gap-4'>
           <h1 className='text-center text-orange-800'>Password Generator</h1>
-          <div className='flex'>
+          <div className='flex w-full'>
             <input 
               type="text"
               value={password}
-              className='bg-white rounded-sm flex-grow focus:outline-none px-2'
+              className='bg-white rounded-sm focus:outline-none px-2 w-full'
               readOnly
              />
-            <button 
-              className='bg-blue-600 rounded-sm text-white px-2 py-1 cursor-pointer flex-none'
-             >copy</button>
+            <button className='bg-blue-600 rounded-sm text-white px-2 py-1 cursor-pointer'>copy</button>
           </div>
           <div className='flex gap-2'>
             <input 
               type="range" 
-              name="" id=""  
+              name="" 
+              id="length"  
               value={length} 
               min={8}
               max={20}
               className='cursor-pointer'
-              onChange={(e) => setLength(e.target.value)}/>
-            <label htmlFor="">Length : {length}</label>
+              onChange={(e) => setLength(e.target.value)}
+            />
+            <label htmlFor="length">Length : {length}</label>
             <input 
               type="checkbox" 
-              name="" id="" 
-              
+              name="" 
+              id="numbers" 
+              checked={isNumberAllowed}
+              onChange={(e) => setNumber(e.target.checked)}
               className='cursor-pointer'/>
-            <label htmlFor="">Numbers</label>
-            <input type="checkbox" name="" id="" className='cursor-pointer'/>
-            <label htmlFor="">Characters</label>
+            <label htmlFor="numbers">Numbers</label>
+            <input 
+              type="checkbox" 
+              name="" id="special-characters" 
+              className='cursor-pointer'
+              checked={isCharAllowed}
+              onChange={(e) => setChar(e.target.checked)}
+              />
+            <label htmlFor="special-characters">Characters</label>
           </div>
       </div>
       </div>
