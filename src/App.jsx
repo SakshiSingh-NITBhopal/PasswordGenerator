@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef} from 'react'
 import './App.css'
 
 function App() {
@@ -6,6 +6,8 @@ function App() {
   const [isNumberAllowed, setNumber] = useState(false);
   const [isCharAllowed, setChar] = useState(false);
   const [password, setPassword] = useState(' ');
+
+  const passwordRef = useRef();
 
   const generatePassword = useCallback(() => {
     // we will generate the password in this "pass" and then store into password 
@@ -32,6 +34,11 @@ function App() {
 
   useEffect(generatePassword, [length, isNumberAllowed, isCharAllowed]);
 
+  const copyToClipboard = () => {
+    window.navigator.clipboard.writeText(password);
+    passwordRef.current.select();
+  }
+
   return (
     <>
       <div className='w-screen h-screen flex justify-center items-center bg-gray-400'>
@@ -44,8 +51,12 @@ function App() {
               value={password}
               className='bg-white rounded-sm focus:outline-none px-2 w-full'
               readOnly
+              ref={passwordRef}
              />
-            <button className='bg-blue-600 rounded-sm text-white px-2 py-1 cursor-pointer'>copy</button>
+            <button 
+              className='bg-blue-600 rounded-sm text-white px-2 py-1 cursor-pointer'
+              onClick={copyToClipboard}
+              >copy</button>
           </div>
           <div className='flex gap-2'>
             <input 
